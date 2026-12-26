@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CryptoZem">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>CryptoZem ALT PRO</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#0b1020;color:#edf2f7}
+*{box-sizing:border-box}body{margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:21px;margin:0}.muted{color:#91a0b8}.green{color:#22d39a}.red{color:#ff7777}
+.card{background:#131c30;border:1px solid #263650;border-radius:15px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{font-size:24px;font-weight:750}
+button,select{background:#17243b;color:#f4f7fb;border:1px solid #354967;border-radius:10px;padding:11px;font:inherit}
+button.primary{background:#123c35;border-color:#187b66;font-weight:700}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.signal{border:1px solid #2a3b57;border-radius:12px;padding:13px;margin:9px 0}
+.meter{height:5px;background:#293a54;border-radius:9px;margin:8px 0}.meter span{display:block;height:100%;background:#22c997}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.label{font-size:11px;color:#91a0b8}
+nav{display:flex;gap:7px;overflow:auto;margin:14px 0}nav button{white-space:nowrap}.active{border-color:#20b98d;background:#123c35}
+table{width:100%;font-size:12px;border-collapse:collapse}td,th{text-align:left;padding:9px 4px;border-bottom:1px solid #293a54}
+.hidden{display:none}.tag{font-size:11px;padding:4px 7px;border-radius:7px;background:#263650}
+small{font-size:11px}.foot{font-size:11px;line-height:1.5;color:#91a0b8}
+</style></head>
+<body>
+<header><div><h1>🟢 CryptoZem <span class="green">ALT PRO</span></h1><small class="muted">BINANCE FUTURES · IPHONE EDITION</small></div><span id="state" class="muted">● STOP</span></header>
+<div class="grid">
+ <div class="card"><small class="muted">Монеты</small><div class="kpi" id="coinCount">7</div></div>
+ <div class="card"><small class="muted">LONG</small><div class="kpi green" id="longs">0</div></div>
+ <div class="card"><small class="muted">SHORT</small><div class="kpi red" id="shorts">0</div></div>
+</div>
+<nav><button class="active tab" data-tab="scanner">Сканер</button><button class="tab" data-tab="journal">Журнал</button><button class="tab" data-tab="settings">Настройки</button></nav>
+<section id="scanner">
+ <div class="card">
+  <b>Сканер Binance Futures</b>
+  <p class="muted"><small>15M вход · 1H + 4H тренд · закрытые свечи</small></p>
+  <div class="row">
+   <label class="muted"><small>Порог рейтинга</small><br><select id="threshold"><option>85</option><option selected>90</option><option>95</option></select></label>
+   <label class="muted"><small>Количество</small><br><select id="limit"><option>3</option><option>5</option><option>7</option></select></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="toggle">▶ Запустить</button><button id="refresh">Обновить</button></div>
+  <div class="row" style="margin-top:10px">
+   <button id="sound">🔇 Звук: ВЫКЛ</button><button id="notify">🔔 Уведомления</button>
+  </div>
+  <small class="muted">Для звука нажми кнопку включения. Уведомления доступны при разрешении браузера; фоновые push требуют отдельного сервера.</small>
+  <p id="info" class="muted"><small>Публичный Binance API. API-ключ не нужен.</small></p><small class="muted" id="updated"></small>
+ </div>
+ <h3>Лучшие сигналы</h3><div id="signals" class="muted">Запусти сканер.</div>
+ <div class="card"><b>Монитор рынка</b><div id="market" class="muted" style="margin-top:8px">Нет данных</div></div>
+</section>
+<section id="journal" class="hidden">
+ <div class="card">
+  <b>Статистика paper trading</b>
+  <div class="grid" style="margin-top:12px">
+   <div><small class="muted">Сделок</small><div class="kpi" id="total">0</div></div>
+   <div><small class="muted">Win rate</small><div class="kpi green" id="wr">0%</div></div>
+   <div><small class="muted">Результат</small><div class="kpi" id="net">0R</div></div>
+  </div>
+  <p class="muted"><small>Важно: журнал — упрощённый paper tracking, не моделирует частичную фиксацию, комиссии, funding и проскальзывание. Его Win rate не доказывает прибыльность.</small></p>
+ </div>
+ <h3>История сигналов</h3><div id="history" class="muted">Пока пусто.</div>
+ <button id="clear">Очистить журнал</button>
+</section>
+<section id="settings" class="hidden">
+ <div class="card"><b>Мой список монет (USDT Futures)</b>
+  <p class="muted"><small>Сканируются только добавленные пары. Вводи тикер, например SOLUSDT. Можно добавлять и удалять монеты без ограничения фиксированным списком.</small></p>
+  <div class="row"><input id="newSymbol" placeholder="Например, SOLUSDT" autocapitalize="characters" style="flex:1;min-width:150px"><button class="primary" id="addSymbol">＋ Добавить</button></div>
+  <div id="coinList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><b>Параметры стратегии STRICT</b>
+  <table><tr><td>Тренд</td><td>4H + 1H: EMA50/200 и наклон EMA50</td></tr><tr><td>Вход</td><td>15M: откат к EMA20 и возврат выше/ниже</td></tr><tr><td>Подтверждение</td><td>5M: пробой локального экстремума</td></tr><tr><td>Импульс</td><td>MACD histogram + RSI 52–66 / 34–48</td></tr><tr><td>Объём</td><td>Не менее 1.10 × SMA20</td></tr><tr><td>ADX</td><td>1H не ниже 20</td></tr><tr><td>Порог</td><td>85–95; по умолчанию 90</td></tr></table>
+ </div>
+ <div class="card"><b>Установка на iPhone</b><p class="muted"><small>Открой сайт в Safari → Поделиться → На экран «Домой» → Добавить.</small></p></div>
+</section>
+<div class="foot">CryptoZem ALT PRO — аналитический инструмент. Стратегия экспериментальная: строгие фильтры 4H/1H/15M, RSI, MACD, объём и ADX. Рейтинг — не вероятность прибыли. Нет подключения к торговому аккаунту, ордера не размещаются. Учитывай комиссии, funding и проскальзывание.</div>
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT_SYMBOLS=['XRPUSDT','BNBUSDT','DOGEUSDT','LINKUSDT','SUIUSDT','ADAUSDT','AVAXUSDT'];
+let symbols=[];try{symbols=JSON.parse(localStorage.getItem('cz_symbols')||'null')||DEFAULT_SYMBOLS.slice()}catch(e){symbols=DEFAULT_SYMBOLS.slice()}
+symbols=[...new Set(symbols.map(x=>String(x).toUpperCase()).filter(x=>/^[A-Z0-9]{2,20}USDT$/.test(x)))];
+let running=false,timer=null,busy=false,last=[],journal=[],soundOn=false,knownAlerts=new Set(),candleCache=new Map(),errors=[];
+try{journal=JSON.parse(localStorage.getItem('cz_iphone_journal')||'[]');if(!Array.isArray(journal))journal=[]}catch(e){journal=[]}
+const fmt=n=>n>=100?n.toFixed(2):n>=1?n.toFixed(4):n.toFixed(6),avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+function save(){try{localStorage.setItem('cz_iphone_journal',JSON.stringify(journal))}catch(e){}}
+function saveSymbols(){localStorage.setItem('cz_symbols',JSON.stringify(symbols));renderCoins()}
+function emaSeries(a,p){let k=2/(p+1),out=[],v=a[0];for(let i=0;i<a.length;i++){v=i===0?a[i]:a[i]*k+v*(1-k);out.push(v)}return out}
+function rsiSeries(a,p=14){let out=Array(a.length).fill(50),g=0,l=0;for(let i=1;i<=p;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);for(let i=p+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=l===0?100:100-100/(1+g/l)}return out}
+function macdSeries(a){let e12=emaSeries(a,12),e26=emaSeries(a,26),line=a.map((_,i)=>e12[i]-e26[i]),sig=emaSeries(line,9);return line.map((v,i)=>v-sig[i])}
+function atr(b,p=14){let tr=[];for(let i=1;i<b.length;i++)tr.push(Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)));return avg(tr.slice(-p))}
+function adx(b,p=14){let tr=[],pd=[],md=[];for(let i=1;i<b.length;i++){let up=b[i].h-b[i-1].h,dn=b[i-1].l-b[i].l;tr.push(Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)));pd.push(up>dn&&up>0?up:0);md.push(dn>up&&dn>0?dn:0)}let dx=[];for(let i=p-1;i<tr.length;i++){let t=0,u=0,d=0;for(let j=i-p+1;j<=i;j++){t+=tr[j];u+=pd[j];d+=md[j]}let pdi=t?100*u/t:0,mdi=t?100*d/t:0;dx.push(pdi+mdi?100*Math.abs(pdi-mdi)/(pdi+mdi):0)}return avg(dx.slice(-p))}
+function beep(side){if(!soundOn)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=side==='LONG'?880:440;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.14,c.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.32);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.33);o.onended=()=>c.close()}catch(e){}}
+function alertNewSignals(items){items.forEach(x=>{let id=x.symbol+'_'+x.side+'_'+x.time;if(knownAlerts.has(id))return;knownAlerts.add(id);beep(x.side);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('CryptoZem · '+x.side,{body:x.symbol+' · '+fmt(x.price)+' · score '+x.score+'/100',icon:'./icon-192.png'})}catch(e){}}})}
+async function bars(s,tf){let urls=['https://fapi.binance.com','https://fapi1.binance.com','https://fapi2.binance.com','https://fapi3.binance.com'];let lastErr;for(let host of urls){try{let ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);let r=await fetch(`${host}/fapi/v1/klines?symbol=${s}&interval=${tf}&limit=240`,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j)||!j.length)throw Error('Пустой ответ Binance');let out=j.map(k=>({t:+k[0],h:+k[2],l:+k[3],c:+k[4],v:+k[5],end:+k[6]})).filter(k=>k.end<Date.now());if(out.length<205)throw Error('Мало закрытых свечей');return out}catch(e){lastErr=e}}throw Error(lastErr?.message||'Binance API недоступен')}
+function analyse(s,b5,b15,b1,b4){if([b5,b15,b1,b4].some(x=>x.length<205))throw Error('Недостаточно истории');let c5=b5.map(x=>x.c),c15=b15.map(x=>x.c),c1=b1.map(x=>x.c),c4=b4.map(x=>x.c);let e50_1=emaSeries(c1,50),e200_1=emaSeries(c1,200),e50_4=emaSeries(c4,50),e200_4=emaSeries(c4,200),e20_15=emaSeries(c15,20),e50_15=emaSeries(c15,50),r15=rsiSeries(c15),m15=macdSeries(c15),adx1=adx(b1),volAvg=avg(b15.slice(-21,-1).map(x=>x.v)),vol=b15.at(-1).v,price=c15.at(-1),prev=b15.at(-2),last15=b15.at(-1),last5=b5.at(-1),prev5=b5.at(-2);
+let longTrend=c1.at(-1)>e50_1.at(-1)&&e50_1.at(-1)>e200_1.at(-1)&&e50_1.at(-1)>e50_1.at(-6)&&c4.at(-1)>e50_4.at(-1)&&e50_4.at(-1)>e200_4.at(-1)&&e50_4.at(-1)>e50_4.at(-6);
+let shortTrend=c1.at(-1)<e50_1.at(-1)&&e50_1.at(-1)<e200_1.at(-1)&&e50_1.at(-1)<e50_1.at(-6)&&c4.at(-1)<e50_4.at(-1)&&e50_4.at(-1)<e200_4.at(-1)&&e50_4.at(-1)<e50_4.at(-6);
+let pullLong=b15.slice(-4).some(x=>x.l<=e20_15[b15.indexOf(x)]*1.003)&&price>e20_15.at(-1)&&e20_15.at(-1)>e50_15.at(-1);let pullShort=b15.slice(-4).some(x=>x.h>=e20_15[b15.indexOf(x)]*.997)&&price<e20_15.at(-1)&&e20_15.at(-1)<e50_15.at(-1);
+let macdLong=m15.at(-1)>0&&m15.at(-1)>m15.at(-2),macdShort=m15.at(-1)<0&&m15.at(-1)<m15.at(-2),r=r15.at(-1),rsiLong=r>=52&&r<=66,rsiShort=r>=34&&r<=48,volumeOK=volAvg>0&&vol>=volAvg*1.10,adxOK=adx1>=20;
+let confirmLong=last5.c>prev5.h&&last5.c>last5.o,confirmShort=last5.c<prev5.l&&last5.c<last5.o;
+let side=longTrend&&pullLong&&macdLong&&rsiLong&&volumeOK&&adxOK&&confirmLong?'LONG':shortTrend&&pullShort&&macdShort&&rsiShort&&volumeOK&&adxOK&&confirmShort?'SHORT':null;if(!side)return null;
+let score=90+(longTrend||shortTrend?2:0)+(volumeOK?2:0)+(adx1>=25?2:0)+((side==='LONG'?confirmLong:confirmShort)?2:0);score=Math.min(98,score);if(score<+$('threshold').value)return null;
+let av=atr(b15),swing=side==='LONG'?Math.min(...b15.slice(-5).map(x=>x.l)):Math.max(...b15.slice(-5).map(x=>x.h)),sl=side==='LONG'?Math.min(price-av*1.7,swing-av*.1):Math.max(price+av*1.7,swing+av*.1),risk=Math.abs(price-sl);if(!risk||risk/price>.02)return null;
+return{symbol:s,side,score,price,sl,tp:[1,2,3].map(n=>price+(side==='LONG'?1:-1)*risk*n),rsi:r,adx:adx1,trend:longTrend?'UP':'DOWN',trend4h:longTrend?'UP':'DOWN',time:last15.t,bars:b15}}
+function journalAdd(){last.filter(x=>x.score>=+$('threshold').value).forEach(x=>{let id=x.symbol+'_'+x.side+'_'+x.time;if(!journal.some(j=>j.id===id))journal.unshift({id,symbol:x.symbol,side:x.side,entry:x.price,sl:x.sl,tp:x.tp,score:x.score,time:x.time,status:'OPEN',stage:0,result:null})});save()}
+function track(){let changed=false;journal.filter(j=>j.status==='OPEN').forEach(j=>{let bs=candleCache.get(j.symbol);if(!bs)return;for(let k of bs.filter(k=>k.t>j.time)){let stop=j.side==='LONG'?k.l<=j.sl:k.h>=j.sl,hit=j.tp.map(t=>j.side==='LONG'?k.h>=t:k.l<=t);if(stop){j.status='SL';j.result=-1;changed=true;break}let reached=hit.reduce((n,v,i)=>v?Math.max(n,i+1):n,0);if(reached>j.stage){j.stage=reached;changed=true}if(j.stage===3){j.status='TP3';j.result=3;changed=true;break}}});if(changed)save()}
+function render(){let min=+$('threshold').value,a=last.filter(x=>x.score>=min).sort((x,y)=>y.score-x.score).slice(0,+$('limit').value);$('longs').textContent=a.filter(x=>x.side==='LONG').length;$('shorts').textContent=a.filter(x=>x.side==='SHORT').length;$('signals').innerHTML=a.map(x=>`<div class="signal"><div class="row" style="justify-content:space-between"><b>${x.symbol}</b><b class="${x.side==='LONG'?'green':'red'}">${x.side} · STRICT</b></div><small class="muted">Качество фильтра ${x.score}/100 · это не вероятность прибыли</small><div class="meter"><span style="width:${x.score}%"></span></div><div class="levels"><div><small class="label">Вход</small><br>${fmt(x.price)}</div><div><small class="label">Stop Loss</small><br><span class="red">${fmt(x.sl)}</span></div>${x.tp.map((t,i)=>`<div><small class="label">TP${i+1}</small><br><span class="green">${fmt(t)}</span></div>`).join('')}<div><small class="label">RSI 15M</small><br>${x.rsi.toFixed(1)}</div><div><small class="label">Тренд 1H / 4H</small><br>${x.trend} / ${x.trend4h}</div><div><small class="label">ADX 1H</small><br>${x.adx.toFixed(1)}</div></div><small class="muted">Условия: тренд 1H+4H, откат EMA20, MACD, RSI, объём, ADX и подтверждение 5M.</small></div>`).join('')||'Нет подтверждённых сигналов. Для STRICT это нормально: дождись полного совпадения условий.';$('market').innerHTML=last.map(x=>`${x.symbol}: ${fmt(x.price)} · <span class="${x.side==='LONG'?'green':'red'}">${x.side}</span> · score ${x.score}`).join('<br>')||'Пока нет подтверждённых сигналов';renderJournal()}
+function renderJournal(){let closed=journal.filter(j=>j.status!=='OPEN'),wins=closed.filter(j=>j.result>0).length,net=closed.reduce((s,j)=>s+(j.result||0),0);$('total').textContent=journal.length;$('wr').textContent=(closed.length?wins/closed.length*100:0).toFixed(1)+'%';$('net').textContent=(net>0?'+':'')+net.toFixed(1)+'R';$('history').innerHTML=journal.slice(0,60).map(j=>`<div class="signal"><div class="row" style="justify-content:space-between"><b>${j.symbol} ${j.side}</b><b>${j.status==='OPEN'?'АКТИВНА':j.status}</b></div><small class="muted">Вход ${fmt(j.entry)} · score ${j.score} · TP прогресс ${j.stage}/3 · ${j.result===null?'Открыта':j.result+'R'}</small></div>`).join('')||'Журнал пуст.'}
+async function scan(){if(busy)return;busy=true;$('state').textContent='● SCAN';$('info').textContent='Получаем закрытые свечи Binance Futures…';last=[];errors=[];let res=await Promise.all(symbols.map(async s=>{try{let [b5,b15,b1,b4]=await Promise.all([bars(s,'5m'),bars(s,'15m'),bars(s,'1h'),bars(s,'4h')]);candleCache.set(s,b15);let x=analyse(s,b5,b15,b1,b4);return x}catch(e){errors.push(s+': '+e.message);return null}}));last=res.filter(Boolean);alertNewSignals(last);journalAdd();track();render();$('updated').textContent='Обновлено '+new Date().toLocaleTimeString();$('info').textContent=`Пары: ${symbols.length} · подтверждённых сигналов: ${last.length} · ошибок API: ${errors.length}`+(errors.length?' · '+errors.slice(0,3).join(' | '):'');$('state').textContent=errors.length?'● PARTIAL':'● LIVE';busy=false}
+function renderCoins(){$('coinCount').textContent=symbols.length;$('coinList').innerHTML=symbols.map(s=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #293a54"><span>${s}</span><button data-remove="${s}" style="padding:5px 9px">Удалить</button></div>`).join('')||'<small class="muted">Список пуст. Добавь хотя бы одну пару.</small>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{symbols=symbols.filter(x=>x!==b.dataset.remove);saveSymbols()})}
+function addSymbol(){let v=$('newSymbol').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{2,16}USDT$/.test(v)){alert('Введи тикер USDT-пары, например SOLUSDT');return}if(symbols.includes(v)){alert('Эта монета уже в списке');return}symbols.push(v);saveSymbols();$('newSymbol').value=''}
+function toggle(){running=!running;clearInterval(timer);if(running){$('toggle').textContent='Ⅱ Остановить';scan();timer=setInterval(scan,60000);$('state').textContent='● LIVE'}else{$('toggle').textContent='▶ Запустить';$('state').textContent='● STOP'}}
+$('toggle').onclick=toggle;$('refresh').onclick=scan;$('addSymbol').onclick=addSymbol;$('newSymbol').addEventListener('keydown',e=>{if(e.key==='Enter')addSymbol()});$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ';if(soundOn)beep('LONG')};$('notify').onclick=async()=>{if(!('Notification'in window)){alert('Этот браузер не поддерживает уведомления.');return}let p=await Notification.requestPermission();alert(p==='granted'?'Уведомления разрешены.':'Разрешение не получено.')};$('threshold').onchange=render;$('limit').onchange=render;$('clear').onclick=()=>{if(confirm('Удалить всю историю сделок?')){journal=[];save();renderJournal()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['scanner','journal','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='journal')renderJournal()});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));renderCoins();renderJournal();
+</script></body></html>
