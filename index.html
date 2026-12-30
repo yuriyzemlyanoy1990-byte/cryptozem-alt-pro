@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CryptoZem">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>CryptoZem ALT PRO</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#0b1020;color:#edf2f7}
+*{box-sizing:border-box}body{margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:21px;margin:0}.muted{color:#91a0b8}.green{color:#22d39a}.red{color:#ff7777}
+.card{background:#131c30;border:1px solid #263650;border-radius:15px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{font-size:24px;font-weight:750}
+button,select{background:#17243b;color:#f4f7fb;border:1px solid #354967;border-radius:10px;padding:11px;font:inherit}
+button.primary{background:#123c35;border-color:#187b66;font-weight:700}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.signal{border:1px solid #2a3b57;border-radius:12px;padding:13px;margin:9px 0}
+.meter{height:5px;background:#293a54;border-radius:9px;margin:8px 0}.meter span{display:block;height:100%;background:#22c997}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.label{font-size:11px;color:#91a0b8}
+nav{display:flex;gap:7px;overflow:auto;margin:14px 0}nav button{white-space:nowrap}.active{border-color:#20b98d;background:#123c35}
+table{width:100%;font-size:12px;border-collapse:collapse}td,th{text-align:left;padding:9px 4px;border-bottom:1px solid #293a54}
+.hidden{display:none}.tag{font-size:11px;padding:4px 7px;border-radius:7px;background:#263650}
+small{font-size:11px}.foot{font-size:11px;line-height:1.5;color:#91a0b8}
+</style></head>
+<body>
+<header><div><h1>🟢 CryptoZem <span class="green">ALT PRO</span></h1><small class="muted">BINANCE FUTURES · SMART MONEY 3.0</small></div><span id="state" class="muted">● STOP</span></header>
+<div class="grid">
+ <div class="card"><small class="muted">Монеты</small><div class="kpi" id="coinCount">7</div></div>
+ <div class="card"><small class="muted">LONG</small><div class="kpi green" id="longs">0</div></div>
+ <div class="card"><small class="muted">SHORT</small><div class="kpi red" id="shorts">0</div></div>
+</div>
+<nav><button class="active tab" data-tab="scanner">Сканер</button><button class="tab" data-tab="journal">Журнал</button><button class="tab" data-tab="settings">Настройки</button></nav>
+<section id="scanner">
+ <div class="card">
+  <b>Сканер Binance Futures</b>
+  <p class="muted"><small>SMART MONEY · 1H тренд · 15M структура · только закрытые свечи</small></p>
+  <div class="row">
+   <label class="muted"><small>Порог рейтинга</small><br><select id="threshold"><option>80</option><option selected>85</option><option>90</option><option>95</option></select></label>
+   <label class="muted"><small>Количество</small><br><select id="limit"><option>1</option><option>2</option><option selected>3</option></select></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="toggle">▶ Запустить</button><button id="refresh">Обновить</button></div>
+  <div class="row" style="margin-top:10px">
+   <button id="sound">🔇 Звук: ВЫКЛ</button><button id="notify">🔔 Уведомления</button>
+  </div>
+  <small class="muted">Для звука нажми кнопку включения. Уведомления доступны при разрешении браузера; фоновые push требуют отдельного сервера.</small>
+  <p id="info" class="muted"><small>Публичный Binance API. API-ключ не нужен.</small></p><small class="muted" id="updated"></small>
+ </div>
+ <h3>Ожидают входа</h3><div id="signals" class="muted">Запусти сканер.</div>
+ <div class="card"><b>Монитор рынка и диагностика</b><div id="market" class="muted" style="margin-top:8px">Нет данных</div></div>
+</section>
+<section id="journal" class="hidden">
+ <div class="card">
+  <b>Статистика paper trading</b>
+  <div class="grid" style="margin-top:12px">
+   <div><small class="muted">Сделок</small><div class="kpi" id="total">0</div></div>
+   <div><small class="muted">Win rate</small><div class="kpi green" id="wr">0%</div></div>
+   <div><small class="muted">Результат</small><div class="kpi" id="net">0R</div></div>
+  </div>
+  <p class="muted"><small>Важно: журнал — упрощённый paper tracking, не моделирует частичную фиксацию, комиссии, funding и проскальзывание. Его Win rate не доказывает прибыльность.</small></p>
+ </div>
+ <h3>История сигналов</h3><div id="history" class="muted">Пока пусто.</div>
+ <button id="clear">Очистить журнал</button>
+</section>
+<section id="settings" class="hidden">
+ <div class="card"><b>Мой список монет (USDT Futures)</b>
+  <p class="muted"><small>Сканируются только добавленные пары. Вводи тикер, например SOLUSDT. Можно добавлять и удалять монеты без ограничения фиксированным списком.</small></p>
+  <div class="row"><input id="newSymbol" placeholder="Например, SOLUSDT" autocapitalize="characters" style="flex:1;min-width:150px"><button class="primary" id="addSymbol">＋ Добавить</button></div>
+  <div id="coinList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><b>Параметры стратегии SMART MONEY CONSERVATIVE</b>
+  <table><tr><td>Тренд</td><td>1H EMA50/200 и наклон EMA50 — обязательный фильтр</td></tr><tr><td>Ликвидность</td><td>Подтверждённый sweep локального swing high/low</td></tr><tr><td>Структура</td><td>Закрытый CHoCH после sweep</td></tr><tr><td>Зона входа</td><td>FVG на 15M; вход по касанию зоны</td></tr><tr><td>Подтверждение</td><td>Объём выше среднего; фильтр волатильности</td></tr><tr><td>Стоп</td><td>За экстремумом Sweep с буфером не менее 0,5 ATR или 0,25% цены входа</td></tr><tr><td>Ограничение стопа</td><td>Сетап отклоняется, если расстояние до SL больше 2,5% цены входа</td></tr><tr><td>Риск</td><td>0,5% капитала на сделку; максимум 3 одновременно. Широкий стоп требует меньшей позиции</td></tr><tr><td>Отмена</td><td>Через 6 закрытых свечей 15M без входа</td></tr><tr><td>Порог</td><td>80–95; по умолчанию 85</td></tr></table>
+ </div>
+ <div class="card"><b>Установка на iPhone</b><p class="muted"><small>Открой сайт в Safari → Поделиться → На экран «Домой» → Добавить.</small></p></div>
+</section>
+<div class="foot">CryptoZem ALT PRO — аналитический инструмент. Стратегия экспериментальная: тренд 1H, sweep ликвидности, CHoCH и FVG на 15M. Рейтинг — не вероятность прибыли. Нет подключения к торговому аккаунту, ордера не размещаются. Учитывай комиссии, funding и проскальзывание.</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT_SYMBOLS=['XRPUSDT','BNBUSDT','DOGEUSDT','LINKUSDT','SUIUSDT','ADAUSDT','AVAXUSDT'];
+const STORE={symbols:'cz_symbols',journal:'cz_iphone_journal_v3',setups:'cz_pending_setups_v3'};
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+let symbols=read(STORE.symbols,DEFAULT_SYMBOLS.slice());
+symbols=[...new Set(symbols.map(x=>String(x).toUpperCase()).filter(x=>/^[A-Z0-9]{2,20}USDT$/.test(x)))];
+let journal=read(STORE.journal,[]);
+let setups=read(STORE.setups,[]);
+if(!Array.isArray(journal))journal=[];
+if(!Array.isArray(setups))setups=[];
+let running=false,timer=null,busy=false,last=[],marketResults=[],soundOn=false,knownAlerts=new Set(),candleCache=new Map(),errors=[];
+const fmt=n=>n>=100?n.toFixed(2):n>=1?n.toFixed(4):n.toFixed(6);
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+const save=()=>{try{localStorage.setItem(STORE.journal,JSON.stringify(journal));localStorage.setItem(STORE.setups,JSON.stringify(setups))}catch(e){$('info').textContent='Ошибка сохранения: память браузера недоступна.'}};
+function saveSymbols(){try{localStorage.setItem(STORE.symbols,JSON.stringify(symbols))}catch(e){alert('Не удалось сохранить список монет.')}renderCoins()}
+function emaSeries(a,p){let k=2/(p+1),out=[],v=a[0];for(let i=0;i<a.length;i++){v=i===0?a[i]:a[i]*k+v*(1-k);out.push(v)}return out}
+function atr(b,p=14){let tr=[];for(let i=1;i<b.length;i++)tr.push(Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)));return avg(tr.slice(-p))}
+function beep(side){if(!soundOn)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=side==='LONG'?880:440;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.3);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.31);o.onended=()=>c.close()}catch(e){}}
+function notify(title,body){if('Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:'./icon-192.png'})}catch(e){}}}
+async function bars(s,tf){const hosts=['https://fapi.binance.com','https://fapi1.binance.com','https://fapi2.binance.com','https://fapi3.binance.com'];let lastErr;for(const host of hosts){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(`${host}/fapi/v1/klines?symbol=${s}&interval=${tf}&limit=240`,{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j)||!j.length)throw Error('Пустой ответ Binance');const out=j.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],end:+k[6]})).filter(k=>k.end<Date.now());if(out.length<205)throw Error('Мало закрытых свечей');return out}catch(e){lastErr=e}finally{clearTimeout(to)}}throw Error(lastErr?.message||'Binance API недоступен')}
+function pivotHigh(b,i,left=3,right=3){if(i-left<0||i+right>=b.length)return false;for(let k=i-left;k<=i+right;k++)if(k!==i&&b[k].h>=b[i].h)return false;return true}
+function pivotLow(b,i,left=3,right=3){if(i-left<0||i+right>=b.length)return false;for(let k=i-left;k<=i+right;k++)if(k!==i&&b[k].l<=b[i].l)return false;return true}
+function latestPivots(b,end){let hi=null,lo=null;for(let i=3;i<=end-3;i++){if(pivotHigh(b,i))hi={i,p:b[i].h,t:b[i].t};if(pivotLow(b,i))lo={i,p:b[i].l,t:b[i].t}}return {hi,lo}}
+function trend1h(b){const c=b.map(x=>x.c),e50=emaSeries(c,50),e200=emaSeries(c,200),i=c.length-1;return c[i]>e50[i]&&e50[i]>e200[i]&&e50[i]>e50[i-5]?'LONG':c[i]<e50[i]&&e50[i]<e200[i]&&e50[i]<e50[i-5]?'SHORT':null}
+function findFVG(b,side,from){for(let i=b.length-2;i>=Math.max(2,from);i--){if(side==='LONG'&&b[i].l>b[i-2].h){const low=b[i-2].h,high=b[i].l;return {low,high,mid:(low+high)/2,barTime:b[i].t}}if(side==='SHORT'&&b[i].h<b[i-2].l){const low=b[i].h,high=b[i-2].l;return {low,high,mid:(low+high)/2,barTime:b[i].t}}}return null}
+function analyse(s,b15,b1){
+ if(b15.length<205||b1.length<205)throw Error('Недостаточно истории');
+ const sideTrend=trend1h(b1);if(!sideTrend)return {symbol:s,side:null,score:0,reason:'Нет согласованного тренда 1H'};
+ const end=b15.length-1, piv=latestPivots(b15,end),start=Math.max(10,end-18);
+ if(!piv.hi||!piv.lo)return {symbol:s,side:null,score:0,reason:'Нет подтверждённых swing-уровней'};
+ const recent=b15.slice(start,end+1),volAvg=avg(b15.slice(-21,-1).map(x=>x.v)),volOK=volAvg>0&&b15[end].v>=volAvg*1.1;
+ let sweep=null,choch=null,side=null;
+ // Sweep must close back inside the prior liquidity level; CHoCH must occur after it.
+ for(let i=start;i<=end;i++){
+   const candle=b15[i];
+   let priorHigh=null,priorLow=null;
+   for(let p=3;p<=i-4;p++){
+     if(pivotHigh(b15,p)&&(!priorHigh||p>priorHigh.i))priorHigh={i:p,p:b15[p].h};
+     if(pivotLow(b15,p)&&(!priorLow||p>priorLow.i))priorLow={i:p,p:b15[p].l};
+   }
+   if(sideTrend==='LONG'&&priorLow&&candle.l<priorLow.p&&candle.c>priorLow.p)
+     sweep={side:'LONG',i,extreme:candle.l,level:priorLow.p,structure:priorHigh?.p};
+   if(sideTrend==='SHORT'&&priorHigh&&candle.h>priorHigh.p&&candle.c<priorHigh.p)
+     sweep={side:'SHORT',i,extreme:candle.h,level:priorHigh.p,structure:priorLow?.p};
+ }
+ if(sweep&&Number.isFinite(sweep.structure)){
+   const after=b15.slice(sweep.i+1,end+1);
+   const broken=after.findIndex(x=>sweep.side==='LONG'?x.c>sweep.structure:x.c<sweep.structure);
+   if(broken>=0)choch={index:sweep.i+1+broken,level:sweep.structure};
+ }
+ if(!sweep||!choch)return {symbol:s,side:null,score:0,reason:!sweep?'Нет sweep ликвидности':'Нет CHoCH после sweep'};
+ side=sweep.side;
+ const fvg=findFVG(b15,side,choch.index);
+ if(!fvg)return {symbol:s,side:null,score:0,reason:'После CHoCH нет подходящего FVG'};
+ const av=atr(b15);
+ // Wider structural buffer: keep SL beyond the sweep wick, not almost on its edge.
+ const stopBuffer=Math.max(av*.5,fvg.mid*.0025);
+ const stop=side==='LONG'?sweep.extreme-stopBuffer:sweep.extreme+stopBuffer;
+ const risk=Math.abs(fvg.mid-stop),riskPct=risk/fvg.mid;
+ if(!risk||riskPct>.025)return {symbol:s,side:null,score:0,reason:'Структурный стоп дальше 2,5% — сетап отклонён'};
+ const targets=[1,2,3].map(r=>fvg.mid+(side==='LONG'?1:-1)*risk*r);
+ const rr=Math.abs((targets[1]-fvg.mid)/risk);
+ const impulse=b15[choch.index],body=Math.abs(impulse.c-impulse.o),impulseOK=body>=av*.35;
+ const score=85+(volOK?5:0)+(impulseOK?5:0)+(rr>=2?5:0);
+ if(!impulseOK)return {symbol:s,side:null,score:0,reason:'Слабая свеча подтверждения CHoCH'};
+ return {symbol:s,side,score:Math.min(score,100),entry:fvg.mid,zoneLow:fvg.low,zoneHigh:fvg.high,sl:stop,tp:targets,riskPct,time:b15[end].t,setupTime:b15[sweep.i].t,expiresAt:b15[end].t+6*15*60*1000,sweep:sweep.level,reason:'Sweep + CHoCH + FVG подтверждены'};
+}
+function setupId(x){return `${x.symbol}_${x.side}_${x.setupTime}_${Math.round(x.entry*1e8)}`}
+function createSetups(items){const active=journal.filter(j=>j.status==='OPEN').length;const waiting=setups.filter(s=>s.status==='WAITING').length;const maxOpen=Math.max(0,3-active-waiting);const chosen=items.filter(x=>x.side&&x.score>=+$('threshold').value).sort((a,b)=>b.score-a.score).slice(0,maxOpen);for(const x of chosen){const id=setupId(x);if(setups.some(s=>s.id===id)||journal.some(j=>j.id===id))continue;setups.push({...x,id,status:'WAITING',createdAt:Date.now(),lastChecked:x.time});beep(x.side);notify('CryptoZem · ожидание '+x.side,x.symbol+' · зона '+fmt(x.zoneLow)+'–'+fmt(x.zoneHigh))}save()}
+function checkSetups(){let changed=false;const now=Date.now();for(const s of setups){if(s.status!=='WAITING')continue;const bs=candleCache.get(s.symbol);if(!bs)continue;const age=(bs.at(-1).t-s.time)/(15*60*1000);if(now>s.expiresAt||age>6){s.status='CANCELLED';s.cancelReason='Вход не достигнут за 6 свечей';changed=true;continue}const candles=bs.filter(k=>k.t>s.time&&k.t>s.lastChecked);for(const k of candles){s.lastChecked=k.t;const touched=k.l<=s.zoneHigh&&k.h>=s.zoneLow;if(!touched)continue;const stopTouched=s.side==='LONG'?k.l<=s.sl:k.h>=s.sl;if(stopTouched){s.status='CANCELLED';s.cancelReason='Цена прошла стоп до подтверждённого входа';changed=true;break}const trade={id:s.id,symbol:s.symbol,side:s.side,entry:s.entry,sl:s.sl,tp:s.tp,score:s.score,time:k.t,setupTime:s.setupTime,status:'OPEN',stage:0,result:null,lastBar:k.t,initialRisk:Math.abs(s.entry-s.sl)};journal.unshift(trade);s.status='ENTERED';s.enteredAt=k.t;changed=true;beep(s.side);notify('CryptoZem · вход '+s.side,s.symbol+' · '+fmt(s.entry));break}}
+ if(changed)save()}
+function trackTrades(){let changed=false;for(const j of journal.filter(x=>x.status==='OPEN')){const bs=candleCache.get(j.symbol);if(!bs)continue;for(const k of bs.filter(x=>x.t>j.lastBar)){const stop=j.side==='LONG'?k.l<= (j.stage>0?j.entry:j.sl):k.h>= (j.stage>0?j.entry:j.sl);if(stop){j.status='STOP';j.result=j.stage===0?-1:(j.stage===1?1/3:1); j.closedAt=k.t;changed=true;break}for(let n=j.stage;n<3;n++){const hit=j.side==='LONG'?k.h>=j.tp[n]:k.l<=j.tp[n];if(!hit)break;j.stage=n+1;changed=true;if(j.stage===3){j.status='TAKE';j.result=2;j.closedAt=k.t;break}}j.lastBar=k.t;if(j.status!=='OPEN')break}}
+ if(changed)save()}
+function render(){const threshold=+$('threshold').value,limit=+$('limit').value;const waiting=setups.filter(x=>x.status==='WAITING'&&x.score>=threshold).sort((a,b)=>b.score-a.score).slice(0,limit);$('longs').textContent=waiting.filter(x=>x.side==='LONG').length;$('shorts').textContent=waiting.filter(x=>x.side==='SHORT').length;
+ $('signals').innerHTML=waiting.map(x=>`<div class="signal"><div class="row" style="justify-content:space-between"><b>${x.symbol}</b><b class="${x.side==='LONG'?'green':'red'}">${x.side} · ОЖИДАНИЕ ВХОДА</b></div><small class="muted">Smart Money · ${x.score}/100 · рейтинг условий, не вероятность прибыли</small><div class="levels"><div><small class="label">Зона входа</small><br>${fmt(x.zoneLow)} – ${fmt(x.zoneHigh)}</div><div><small class="label">STOP</small><br><span class="red">${fmt(x.sl)}</span></div><div><small class="label">TP1</small><br><span class="green">${fmt(x.tp[0])}</span></div><div><small class="label">TP2</small><br><span class="green">${fmt(x.tp[1])}</span></div><div><small class="label">TP3</small><br><span class="green">${fmt(x.tp[2])}</span></div></div><small class="muted">Вход не записан в журнал до касания FVG. Отмена через 6 свечей 15M.</small></div>`).join('')||'Нет подтверждённых сетапов, ожидающих входа.';
+ $('market').innerHTML=(marketResults.map(x=>x.side?`${x.symbol}: ${x.side} · ${x.score}/100 · ${x.reason}`:`${x.symbol}: нет сетапа · ${x.reason||'условия не совпали'}`).join('<br>')||'Нажми «Обновить» для проверки рынка.')+(errors.length?'<br><span class="red">Ошибки API: '+errors.slice(0,4).join(' | ')+'</span>':'');renderJournal()}
+function renderJournal(){const closed=journal.filter(j=>j.status!=='OPEN'),wins=closed.filter(j=>j.result>0).length,net=closed.reduce((s,j)=>s+(j.result||0),0);$('total').textContent=closed.length;$('wr').textContent=(closed.length?wins/closed.length*100:0).toFixed(1)+'%';$('net').textContent=(net>0?'+':'')+net.toFixed(2)+'R';$('history').innerHTML=journal.slice(0,60).map(j=>`<div class="signal"><div class="row" style="justify-content:space-between"><b>${j.symbol} ${j.side}</b><b class="${j.status==='TAKE'?'green':j.status==='STOP'?'red':''}">${j.status==='OPEN'?'В РАБОТЕ':j.status}</b></div><small class="muted">Вход ${fmt(j.entry)} · score ${j.score} · TP ${j.stage}/3 · ${j.result===null?'Открыта':(j.result>0?'+':'')+j.result.toFixed(2)+'R'}</small></div>`).join('')||'Пока нет исполненных сделок.'}
+async function scan(){if(busy)return;if(!symbols.length){$('info').textContent='Список монет пуст — добавь USDT-контракт в Настройках.';$('state').textContent='● EMPTY';return}busy=true;$('state').textContent='● SCAN';$('info').textContent='Получаем закрытые свечи Binance Futures…';last=[];errors=[];const queue=symbols.slice(),results=[];async function worker(){while(queue.length){const s=queue.shift();try{const [b15,b1]=await Promise.all([bars(s,'15m'),bars(s,'1h')]);candleCache.set(s,b15);results.push(analyse(s,b15,b1))}catch(e){errors.push(s+': '+e.message);results.push({symbol:s,side:null,score:0,reason:e.message})}}}await Promise.all(Array.from({length:Math.min(4,queue.length)},worker));marketResults=results;last=results.filter(x=>x.side);createSetups(last);checkSetups();trackTrades();render();$('updated').textContent='Обновлено '+new Date().toLocaleTimeString();$('info').textContent=`Пары: ${symbols.length} · сетапов: ${last.length} · ожидают входа: ${setups.filter(x=>x.status==='WAITING').length} · открытых сделок: ${journal.filter(x=>x.status==='OPEN').length} · ошибок API: ${errors.length}`; $('state').textContent=errors.length?'● PARTIAL':last.length?'● SMART MONEY':'● NO SETUP';busy=false}
+function renderCoins(){$('coinCount').textContent=symbols.length;$('coinList').innerHTML=symbols.map(s=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #293a54"><span>${s}</span><button data-remove="${s}" style="padding:5px 9px">Удалить</button></div>`).join('')||'<small class="muted">Список пуст.</small>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{symbols=symbols.filter(x=>x!==b.dataset.remove);saveSymbols()})}
+let exchangeSymbols=null,exchangeSymbolsAt=0;
+async function getTradableSymbols(){if(exchangeSymbols&&Date.now()-exchangeSymbolsAt<3600000)return exchangeSymbols;const hosts=['https://fapi.binance.com','https://fapi1.binance.com','https://fapi2.binance.com'];let err;for(const h of hosts){try{const r=await fetch(h+'/fapi/v1/exchangeInfo',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();exchangeSymbols=new Set(j.symbols.filter(x=>x.status==='TRADING'&&x.contractType==='PERPETUAL'&&x.quoteAsset==='USDT').map(x=>x.symbol));exchangeSymbolsAt=Date.now();return exchangeSymbols}catch(e){err=e}}throw Error(err?.message||'Binance API недоступен')}
+async function addSymbol(){const v=$('newSymbol').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{2,16}USDT$/.test(v)){alert('Введи тикер USDT-пары, например SOLUSDT');return}if(symbols.includes(v)){alert('Эта монета уже в списке');return}const btn=$('addSymbol');btn.disabled=true;btn.textContent='Проверка…';try{const valid=await getTradableSymbols();if(!valid.has(v)){alert(v+' не найден среди активных бессрочных USDT-контрактов Binance Futures.');return}symbols.push(v);saveSymbols();$('newSymbol').value='';$('info').textContent='Добавлена '+v+'. Она попадёт в следующий скан.'}catch(e){alert('Не удалось проверить контракт Binance: '+e.message)}finally{btn.disabled=false;btn.textContent='＋ Добавить'}}
+function toggle(){running=!running;clearInterval(timer);if(running){$('toggle').textContent='Ⅱ Остановить';scan();timer=setInterval(scan,60000);$('state').textContent='● LIVE'}else{$('toggle').textContent='▶ Запустить';$('state').textContent='● STOP'}}
+$('toggle').onclick=toggle;$('refresh').onclick=()=>{if(!busy)scan()};$('addSymbol').onclick=addSymbol;$('newSymbol').addEventListener('keydown',e=>{if(e.key==='Enter')addSymbol()});$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ';if(soundOn)beep('LONG')};$('notify').onclick=async()=>{if(!('Notification'in window)){alert('Браузер не поддерживает уведомления.');return}const p=await Notification.requestPermission();alert(p==='granted'?'Уведомления разрешены.':'Разрешение не получено.')};$('threshold').onchange=render;$('limit').onchange=render;$('clear').onclick=()=>{if(confirm('Удалить журнал и ожидающие сетапы?')){journal=[];setups=[];save();render()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['scanner','journal','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='journal')renderJournal()});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderCoins();renderJournal();render();
+</script></body></html>
